@@ -1,0 +1,256 @@
+\documentclass[12pt]{article}
+\usepackage[paperwidth=27cm,paperheight=20cm,margin=1cm]{geometry}
+\usepackage{fontspec}
+\defaultfontfeatures{Mapping=tex-text}
+\usepackage{xunicode}
+\usepackage{xltxtra}
+%\setmainfont{???}
+\usepackage{amsmath}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage[american,siunitx]{circuitikz}
+\ctikzset{bipoles/length=0.9cm}
+\ctikzset{font={\fontsize{8pt}{12}\selectfont}}
+\begin{document}
+\begin{circuitikz}[scale=0.9]
+	\draw (-1,0) node[above]{PS $$8-15$ V$} to[short,o-] (0,0)
+		to[short, *-*] ++ (1, 0) coordinate(involt rtop)
+		to[Do,l=1N4001,-*] ++ (1.5, 0) coordinate(pow_diode);
+	\draw (0,0) to[C, l_=0.1<\micro\farad>] ++ (0, -1.5)
+		node[ground]{};
+	\draw (involt rtop) -- ++ (0, -0.5)
+		to[R, l=620<\kilo\ohm>] ++ (0, -1.5)
+		-- ++ (0, -3.25)
+		to[pR, l_=47<\kilo\ohm>] ++ (0, -1.5) coordinate (involt pot)
+		to[R, l_=150<\kilo\ohm>] ++ (0, -1.5)
+		node[ground]{};
+	\draw (involt pot) ++ (0, 0.75) -- ++ (1, 0) coordinate (involt)
+		to[eC, l=1<\micro\farad>, *-] ++ (0, -1.5)
+		node[ground]{};
+	\draw (pow_diode) to[eC, l=470<\micro\farad>] ++ (0, -1.5)
+		node[ground]{};
+	\draw (pow_diode) to[L, l=2.2<\micro\henry>] ++ (1.75, 0)
+		to[eC, l=22<\micro\farad>, *-] ++ (0, -1.5)
+		node[ground]{};
+	\draw (pow_diode) ++ (1.75, 0) -- ++ (1.5, 0) coordinate(pow_in)
+		to[C, l=0.1<\micro\farad>, *-] ++ (0, -1.5)
+		node[ground]{};
+	\draw (pow_in) ++ (1, 0.5) coordinate(ic1) rectangle ++ (2, -1);
+	\draw [pin] (ic1) ++ (0,-0.5) coordinate(ic1 vi)
+		node[right]{VI}
+		node[above left]{1};
+	\draw [pin] (ic1) ++ (1,-1) coordinate (ic1 g)
+		node[above]{G}
+		node[below right]{2};
+	\draw [pin] (ic1) ++ (2,-0.5) coordinate(ic1 vo)
+		node[left]{VO}
+		node[above right]{3};
+	\draw(ic1) ++ (1, 0) node[above]{78L05};
+	\draw(ic1 vi) -- (pow_in);
+	\draw(ic1 g) -- ++ (0, -0.5)
+		node[ground]{};
+	\draw (ic1 vo) -- ++ (1, 0)
+		node[above]{$V_{CC}$}
+		to[C, l_=0.1<\micro\farad>, *-] ++ (0, -1.5)
+		node[ground]{};
+	\draw (ic1 vo) ++ (1, 0) -- ++ (1, 0) coordinate(l100uh_l)
+		to[eC, l=470<\micro\farad>, *-] ++ (0, -1.5)
+		node[ground]{};
+	\draw (l100uh_l)
+		to[L, l=100<\micro\henry>, -*] ++ (2, 0) coordinate(l100uh_r)
+		to[eC, l=470<\micro\farad>, *-] ++ (0, -1.5)
+		node[ground]{};
+	\draw (l100uh_r) -- ++ (1.75, 0)
+		to[C, l=100<\nano\farad>, *-] ++ (0, -1.5)
+		node[ground]{};
+	\draw (l100uh_r) ++ (1.75, 0) to[short, -*] ++ (2, 0) coordinate(vdd)
+		node[above]{$V_{DD}$}
+		to[C, l=100<\nano\farad>] ++ (1.5, 0)
+		node[ground, rotate=90]{};
+
+	% ye olde PIC16F15345
+	\draw (vdd) -- ++ (0, -2.75)
+		++ (-1, 0) coordinate(pic16f) rectangle ++ (2, -6);
+	\draw (pic16f) node[above]{PIC16F15345};
+	\draw [pin] (pic16f) ++ (1, 0) coordinate(pic16f vdd)
+		node[above right]{$V_{DD}$}
+		node[below]{1};
+	\draw [pin] (pic16f vdd) ++ (0, -6) coordinate(pic16f vss)
+		node[below left]{$V_{SS}$}
+		node[above]{20}
+		-- ++ (0, -0.5)
+		node[ground]{};
+
+	% ICSP
+	\draw [pin] (pic16f) ++ (2, -0.5) coordinate (pic16f mclr)
+		node[left]{4}
+		node[above right]{\tiny{$\overline{\mbox{MCLR}}$}}
+		to[short, -o] ++ (2, 0);
+	\draw [pin](pic16f mclr) ++ (0,-0.5) coordinate(pic16f icspdat)
+		node[left]{19}
+		node[above right]{\tiny{ICSPDAT}}
+		to[short, -o] ++ (2, 0)
+		node[right]{\scriptsize{To ICSP}};
+	\draw [pin](pic16f icspdat) ++ (0,-0.5) coordinate(pic16f icspclk)
+		node[left]{18}
+		node[above right]{\tiny{ICSPCLK}}
+		to[short, -o] ++ (2, 0);
+	\draw (pic16f mclr) ++ (1.5, 0)
+		to[R, l=100<\kilo\ohm>, -o] ++ (0, 1.5)
+		node[above]{$V_{DD}$};
+
+	% i2c LCD
+	\draw (pic16f icspclk) ++ (0, -2) coordinate(pic16f sda)
+		node[left]{6}
+		node[above right]{\tiny{SDA}};
+	\draw [pin](pic16f sda) ++ (0, -0.5) coordinate(pic16f scl)
+		node[left]{7}
+		node[above right]{\tiny{SCL}};
+	\draw (pic16f sda) to[short, -*] ++ (2.5, 0);
+	\draw (pic16f sda) ++ (1.75, 0) to[R, l=4.7<\kilo\ohm>, -o] ++ (0, 1.5)
+		node[right]{$V_{DD}$};
+	\draw (pic16f scl) to[short, -*] ++ (2.5,0)
+		node[below]{To LCD};
+	\draw (pic16f scl) ++ (1.75, 0) to[R, l^=4.7<\kilo\ohm>, -o] ++ (0, -2)
+		node[right]{$V_{DD}$};
+
+	% xtal oscillator
+	\draw [pin](pic16f vss) ++ (0.5, 0) coordinate(pic16f osc1)
+		node[above]{2}
+		node[below right]{\tiny{OSC1}};
+	\draw (pic16f osc1) -- ++ (0, -2) coordinate(osc_vcap)
+		to[vC, l=30<\pico\farad>, invert, *-] ++ (0, -1.5)
+		node[ground]{};
+	\draw [pin](pic16f vss) ++ (1, 0.5) coordinate(pic16f osc2)
+		node[left]{3}
+		node[above right]{\tiny{OSC2}};
+	\draw (pic16f osc2) -- ++ (1, 0) coordinate(osc_r)
+		to[R, l=47<\ohm>, -*] (osc_r |- osc_vcap)
+		to[C, l=22<\pico\farad>] ++ (0, -1.5)
+		node[ground]{};
+	\draw (osc_vcap) to[PZ, l=20<\mega\hertz>] (osc_vcap -| osc_r);
+
+	% input voltage, fwd/ref measurement pins
+	\draw [pin](pic16f) ++ (0, -0.5) coordinate(pic16f rb7)
+		node[right]{10}
+		node[above left]{\tiny{RB7}};
+	\draw [pin](pic16f rb7) ++ (0, -0.5) coordinate(pic16f rb5)
+		node[right]{12}
+		node[above left]{\tiny{RB5}};
+	\draw [pin](pic16f rb5) ++ (0, -0.5) coordinate(pic16f ra2)
+		node[right]{17}
+		node[above left]{\tiny{RA2}};
+
+	% frequency input, blocker, and pulse pins
+	\draw [pin](pic16f vss) ++ (-1, 0.5) coordinate(pic16f rc5)
+		node[right]{5}
+		node[above left]{\tiny{RC5}};
+	\draw [pin](pic16f rc5) ++ (0, 0.5) coordinate(pic16f rc6)
+		node[right]{8}
+		node[above left]{\tiny{RC6}};
+	\draw [pin](pic16f rc6) ++ (0, 0.5) coordinate(pic16f rc7)
+		node[right]{9}
+		node[above left]{\tiny{RC7}};
+
+	% end ye old PIC16F15345
+
+	% frequency input buffer. Set this up waaaaaaaaaaay down, since it needs
+	% room for the amplifier/buffer circuit and for the 3 NAND gates.
+
+	\draw (0, -11.5) node[](freqbuf){Freq. input};
+	\draw (freqbuf) ++ (0, -0.5) coordinate(freqbuf in)
+		node[tlinestub, xscale=-1]{};
+	\draw (freqbuf in) to[R, l_=33<\ohm>] ++ (1.5, 0)
+		to[C, l_=0.1<\micro\farad>, -*] ++ (1.5, 0)
+		coordinate(freqbuf cap);
+	% check the actual specific model number for the transistor - it might
+	% be subtly wrong.
+	\draw (freqbuf cap) ++ (2, 0)
+		node[npn](freqbuf npn){MSP6520}
+		(freqbuf npn.base) node[anchor=east]{}
+		(freqbuf npn.collector) node[anchor=south]{}
+		(freqbuf npn.emitter) node[anchor=north]{};
+	\draw (freqbuf cap) -- (freqbuf npn.base);
+	\draw (freqbuf npn.emitter)
+		node[ground]{};
+	\draw (freqbuf cap) -- ++ (0, 1) coordinate(freqbuf r27k)
+		to[R, l=27<\kilo\ohm>, -*] (freqbuf r27k -| freqbuf npn.collector);
+	\draw (freqbuf npn.collector) -- (freqbuf npn.collector |- freqbuf r27k)
+		to[R, l_=470<\ohm>, -*] ++ (0, 1.5) coordinate(freqbuf vcc)
+		to[short, -o] ++ (0, 1)
+		node[above]{$V_{CC}$};
+	\draw (freqbuf vcc)
+		to[C, l_=0.1<\micro\farad>] ++ (-1.5, 0)
+		node[ground, rotate=270]{};
+	\draw (freqbuf vcc) ++ (2, 0.5)
+		node[nand port, rotate=90](freqbuf ic2a){}
+		(freqbuf ic2a.in 1) node[anchor=east]{2}
+		(freqbuf ic2a.in 2) node[anchor=west]{1}
+		(freqbuf ic2a.out) node[anchor=east]{3}
+		(freqbuf ic2a) ++ (0.5, -1) node[below right]{74HC132 A};
+	\draw (freqbuf r27k -| freqbuf npn.collector) -- (freqbuf r27k -| freqbuf ic2a.in 1)
+		-- (freqbuf ic2a.in 1);
+	\draw (freqbuf ic2a.in 2) to[short, -o]
+		(freqbuf ic2a.in 2 |- freqbuf r27k)
+		node[below right]{$V_{DD}$};
+	\draw (freqbuf ic2a.out) ++ (2, 1)
+		node[nand port](freqbuf ic2d){}
+		(freqbuf ic2d.in 1) node[above left]{12}
+		(freqbuf ic2d.in 2) node[below left]{13}
+		(freqbuf ic2d.out) node[below]{11}
+		(freqbuf ic2d) ++ (0, 1)
+			node[left]{74HC132 D};
+
+	\draw (freqbuf ic2d.in 2) ++ (3.25, 0)
+		node[nand port](freqbuf ic2c){}
+		(freqbuf ic2c.in 1) node[above left]{10}
+		(freqbuf ic2c.in 2) node[below left]{9}
+		(freqbuf ic2c.out) node[below]{8}
+		(freqbuf ic2c) ++ (0, 1)
+			node[left]{74HC132 C};
+
+	\draw (freqbuf ic2a.out) -- (freqbuf ic2a.out |- freqbuf ic2d.in 1)
+		-- (freqbuf ic2d.in 1);
+	\draw (freqbuf ic2d.out) -- (freqbuf ic2c.in 1);
+	\draw (freqbuf ic2c.out) -- ++ (0.5, 0) coordinate(freqbuf to_rc7)
+		-- (freqbuf to_rc7 |- pic16f rc7)
+		-- (pic16f rc7);
+	\draw (freqbuf ic2c.in 2) -- ++ (0, -0.75)
+		-- ++ (2, 0) coordinate(freqbuf to_rc6)
+		-- (freqbuf to_rc6 |- pic16f rc6)
+		-- (pic16f rc6);
+	\draw (freqbuf ic2d.in 2) -- ++ (0, -1.5)
+		-- ++ (5, 0) coordinate(freqbuf to_rc5)
+		-- (freqbuf to_rc5 |- pic16f rc5)
+		-- (pic16f rc5);
+
+	% end frequency input buffer
+
+	% and now (*drumroll*) input voltage, fwd, and ref
+	% get input voltage out of the way first, methinks.
+
+	\draw (pic16f ra2) -- ++ (-4, 0) coordinate (involt jag)
+		-- (involt jag |- involt)
+		-- (involt);
+
+	% fwd
+	\draw (pic16f rb7) -- ++ (-6.5, 0) coordinate(fwd_cap)
+		to[C, l_=0.1<\micro\farad>, *-] ++ (0, 1.25)
+		node[ground, rotate=180]{};
+	\draw (fwd_cap) -- ++ (-1, 0)
+		to[R, l_=620<\kilo\ohm>] ++ (-1.5, 0)
+		to[short, -o] ++ (-1, 0)
+		node[above]{\tiny{FWD}};
+
+	% ref
+	\draw (pic16f rb5) -- ++ (-6.5, 0) coordinate(ref_cap)
+		to[C, l=0.1<\micro\farad>, *-] ++ (0, -1.25)
+		node[ground]{};
+	\draw (ref_cap) -- ++ (-1, 0)
+		to[R, l=620<\kilo\ohm>] ++ (-1.5, 0)
+		to[short, -o] ++ (-1, 0)
+		node[below]{\tiny{REF}};
+
+; \end{circuitikz}
+
+\end{document}
