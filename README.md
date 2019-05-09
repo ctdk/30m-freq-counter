@@ -18,3 +18,13 @@ TODO for docs:
 * Ways to build this counter using a different PIC chip than the PIC16F15345.
 * Details of frequency counter circuit designs and firmware this counter is derived from.
 * Likely there are other items I'm overlooking.
+
+LICENSE
+=======
+
+Apache v2.0, details later.
+
+COPYRIGHT
+=========
+
+Jeremy Bingham (<jeremy@goiardi.gl>), 2019. (Sort out any other details in this regard.)
