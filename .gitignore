@@ -1,0 +1,7 @@
+# vi swap files
+.*.sw?
+
+# LaTeX intermediate files (this time we want to keep the .pdf though)
+*.log
+*.aux
+*.gz
