@@ -8,6 +8,12 @@ Schematic
 
 LaTeX sources for the circuit schematic are available in `latex/`. Still to come: generating the PDF and PNG files from that schematic.
 
+Command to generate the PDF (and PNG once that's verified as working):
+
+```
+xelatex -synctex=1 -interaction=nonstopmode -shell-escape freq_counter.tex
+```
+
 TODO for docs:
 ==============
 
