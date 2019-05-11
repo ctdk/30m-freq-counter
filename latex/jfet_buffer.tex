@@ -1,0 +1,28 @@
+\documentclass[convert,12pt]{standalone}
+\usepackage{fontspec}
+\defaultfontfeatures{Mapping=tex-text}
+\usepackage{xunicode}
+\usepackage{xltxtra}
+%\setmainfont{???}
+\usepackage{amsmath}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage[american,siunitx]{circuitikz}
+\ctikzset{bipoles/length=0.9cm}
+\ctikzset{font={\fontsize{8pt}{12}\selectfont}}
+\begin{document}
+
+\begin{circuitikz}[scale=0.9]
+	\draw (0, 0) coordinate(to_fc)
+		node[tlinestub, xscale=-1, rotate=90]{}
+		-- ++ (0, -0.5) coordinate (junction);
+	\draw (to_fc) ++ (0, 1.5)
+		node[left]{To Freq Counter};
+	\draw (junction) -- ++ (0, -0.5)
+		node[tlinestub, xscale=-1, rotate=270]{} coordinate(to_vfo)
+		++ (0, -1.5)
+		node[left]{To VFO};
+	\draw (junction) to[short, *-] ++ (0.75, 0);
+; \end{circuitikz}
+
+\end{document}
