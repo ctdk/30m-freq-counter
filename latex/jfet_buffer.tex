@@ -17,12 +17,20 @@
 		node[tlinestub, xscale=-1, rotate=90]{}
 		-- ++ (0, -0.5) coordinate (junction);
 	\draw (to_fc) ++ (0, 1.5)
-		node[left]{To Freq Counter};
+		node[left]{To Mixer};
 	\draw (junction) -- ++ (0, -0.5)
 		node[tlinestub, xscale=-1, rotate=270]{} coordinate(to_vfo)
 		++ (0, -1.5)
 		node[left]{To VFO};
-	\draw (junction) to[short, *-] ++ (0.75, 0);
+	\draw (junction) to[short, *-] ++ (0.75, 0)
+		to[C,l=1<\nano\farad>, -*] ++ (1.5, 0) coordinate (jfet_input)
+		to[R, l=1<\mega\ohm>] ++ (0, -1.5)
+		node[ground]{};
+	\draw (jfet_input) -- ++ (1, 0)
+		node[njfet] (njfet) {J113}
+			(njfet.G) node[anchor=east] {G}
+			(njfet.D) node[anchor=north] {D}
+			(njfet.S) node[anchor=south] {S};
 ; \end{circuitikz}
 
 \end{document}
