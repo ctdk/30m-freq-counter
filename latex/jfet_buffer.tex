@@ -27,10 +27,32 @@
 		to[R, l=1<\mega\ohm>] ++ (0, -1.5)
 		node[ground]{};
 	\draw (jfet_input) -- ++ (1, 0)
-		node[njfet] (njfet) {J113}
-			(njfet.G) node[anchor=east] {G}
-			(njfet.D) node[anchor=north] {D}
-			(njfet.S) node[anchor=south] {S};
+		node[njfet, anchor=G] (njfet) {J113}
+			(njfet.G) node[anchor=east, above left] {\tiny{G}}
+			(njfet.D) node[anchor=north, left] {\tiny{D}}
+			(njfet.S) node[anchor=south, left] {\tiny{S}};
+	\draw (njfet.S) -- ++ (0, -0.5)
+		to[R,l_=470<\ohm>] ++ (0, -1.5)
+		node[ground]{};
+	\draw (njfet.S) ++ (0, -0.5) to[short, *-] ++ (1, 0)
+		to[eC,l=100<\micro\farad>] ++ (0, -1.5)
+		node[ground]{};
+	\draw (njfet.D) to[short, -*] ++ (0, 0.5) coordinate(pow_output_junction);
+	\draw (pow_output_junction) ++ (3, 0)
+		to[eC,l=4.7<\micro\farad>] (pow_output_junction);
+	\draw (pow_output_junction) ++ (3, 0)
+		to[short, -o] ++ (0.25, 0)
+		node[above]{OUT};
+	\draw (pow_output_junction)
+		to[R, l_=1.15<\kilo\ohm>] ++ (0, 2)
+		to[short, -*] ++ (-1, 0)
+		to[eC, l_=100<\micro\farad>] ++ (0, -1.25)
+		node[ground]{};
+	\draw (pow_output_junction) ++ (-1, 2)
+		to[R, l_=10<\ohm>] ++ (-1.5, 0)
+		to[short, -o] ++ (-1, 0)
+		node[above]{$12 V$};
+% 1.15k r -> 100uF |g - 10r - 12v
 ; \end{circuitikz}
 
 \end{document}
