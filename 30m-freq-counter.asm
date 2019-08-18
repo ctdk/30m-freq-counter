@@ -1068,7 +1068,7 @@ freq_offset_chk
     ; none of those bytes weren't zero, so leapfrog all the way past the offset
     ; code.
 
-    goto freq_processing
+    goto display_frequency
 
 freq_do_add_offset
     bcf STATUS, C
