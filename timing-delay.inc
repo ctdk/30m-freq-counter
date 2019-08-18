@@ -45,6 +45,8 @@ delaying_action udata
 delay_cnt res 1
 long_cnt_inner res 1
 long_cnt_outer res 1
+delay_ms_cnt res 1 	; ooops - reusing delay_cnt in delay_ms was totally
+			; breaking it.
 
 timing_delay code
 
@@ -149,10 +151,10 @@ us_delaying
     ; per the notes at the beginning, 5000 instructions are needed for a 1 ms
     ; delay.
 delay_ms                ; 2 instructions from calling
-    banksel delay_cnt   ; + 1
-    movwf delay_cnt     ; + 1 ins, use delay_cnt for the number of milliseconds
+    banksel delay_ms_cnt   ; + 1
+    movwf delay_ms_cnt  ; + 1 ins
 
-    decfsz delay_cnt    ; 2 instructions, unless we are only doing a 1 ms delay,
+    decfsz delay_ms_cnt ; 2 instructions, unless we are only doing a 1 ms delay,
                         ; in which case it's 1 instruction. Hrm.
     bra ms_delay_setup  ; 2 instructions
 
@@ -189,7 +191,7 @@ ms_delay_remainder
     decfsz long_cnt_inner, f
     bra ms_delay_remainder
 
-    decfsz delay_cnt, f     ; +1, 2 the last
+    decfsz delay_ms_cnt, f  ; +1, 2 the last
     bra ms_delay_setup      ; +2, but none the last
 
     nop                     ; +1 after the last loop before last_ms_loop
