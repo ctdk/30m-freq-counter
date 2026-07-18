@@ -33,4 +33,4 @@ Apache v2.0, details later.
 COPYRIGHT
 =========
 
-Jeremy Bingham (<jeremy@goiardi.gl>), 2019. (Sort out any other details in this regard.)
+Jeremy Bingham (<jbingham@gmail.com>), 2019-2026. (Sort out any other details in this regard.)
